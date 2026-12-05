@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Total</div><div class="value">{{ stats["total"] }}</div></div>
+  <div class="stat"><div class="label">Open</div><div class="value red">{{ stats["open"] }}</div></div>
+  <div class="stat"><div class="label">In progress</div><div class="value amber">{{ stats["in-progress"] }}</div></div>
+  <div class="stat"><div class="label">Resolved</div><div class="value green">{{ stats["resolved"] }}</div></div>
+  <div class="stat"><div class="label">Closed</div><div class="value">{{ stats["closed"] }}</div></div>
+  <div class="stat"><div class="label">High priority open</div><div class="value red">{{ stats["high_priority"] }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Create ticket</h2>
+  <form method="post" action="{{ url_for('ticket_create') }}">
+    <div class="form-row">
+      <div class="field"><label for="title">Title</label><input type="text" id="title" name="title" required></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="3" required></textarea></div>
+      <div class="field"><label for="priority">Priority</label><select id="priority" name="priority"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="urgent">urgent</option></select></div>
+      <div class="field"><label for="category">Category</label><select id="category" name="category"><option value="bug">bug</option><option value="feature">feature</option><option value="billing">billing</option><option value="account">account</option><option value="other">other</option></select></div>
+      <div class="field"><label for="reporter">Reported by</label><input type="text" id="reporter" name="reporter"></div>
+    </div>
+    <button class="btn" type="submit">Create ticket</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Tickets</h2>
+  <div class="btn-row" style="margin-bottom: 12px;">
+    <a class="btn {{ '' if status is none else 'secondary' }}" href="{{ url_for('index') }}">All</a>
+    <a class="btn {{ '' if status == 'open' else 'secondary' }}" href="{{ url_for('index', status='open') }}">open</a>
+    <a class="btn {{ '' if status == 'in-progress' else 'secondary' }}" href="{{ url_for('index', status='in-progress') }}">in-progress</a>
+    <a class="btn {{ '' if status == 'resolved' else 'secondary' }}" href="{{ url_for('index', status='resolved') }}">resolved</a>
+    <a class="btn {{ '' if status == 'closed' else 'secondary' }}" href="{{ url_for('index', status='closed') }}">closed</a>
+  </div>
+  {% if tickets %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Reporter</th><th>Created</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for row in tickets %}
+      <tr><td class="num">{{ row.id }}</td><td>{{ row.title }}</td><td>{{ row.category }}</td><td><span class="badge {{ row.priority_badge }}">{{ row.priority }}</span></td><td><span class="badge {{ row.status_badge }}">{{ row.status }}</span></td><td>{{ row.assignee }}</td><td>{{ row.reporter }}</td><td>{{ row.created }}</td><td><div class="btn-row"><a class="btn small" href="{{ url_for('detail', record_id=row.id) }}">View</a></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No tickets yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
